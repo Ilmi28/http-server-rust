@@ -2,8 +2,9 @@ pub fn extract_matches(routes: Vec<String>, target: &str, index: usize) -> Vec<S
     let mut out: Vec<String> = Vec::new();
     for route in routes {
         let parts: Vec<&str> = route.split('/').collect();
-        let curr = parts[index];
-        if curr == target || is_param(curr) {
+        if let Some(curr) = parts.get(index)
+            && (*curr == target || is_param(curr))
+        {
             out.push(route.to_string())
         }
     }
