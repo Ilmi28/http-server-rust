@@ -1,7 +1,7 @@
 use anyhow::anyhow;
 use std::collections::HashMap;
 
-use crate::http::{self, HttpResponse};
+use crate::http::{self, HttpRequest, HttpResponse};
 
 pub mod parser;
 
@@ -10,8 +10,13 @@ pub struct RouteRegistry {
     routes: HashMap<String, Box<dyn RouteExec>>,
 }
 
+pub struct RouteContext {
+    pub path_params: Vec<String>,
+    pub headers: HashMap<String, String>,
+}
+
 pub trait RouteExec {
-    fn execute(&self, params: &[String]) -> HttpResponse;
+    fn execute(&self, ctx: &RouteContext) -> HttpResponse;
 }
 
 impl RouteRegistry {
@@ -43,11 +48,15 @@ impl RouteRegistry {
         None
     }
 
-    pub fn resolve(&self, route: &str) -> HttpResponse {
-        if let Some(target_route) = self.get(route) {
+    pub fn resolve(&self, request: &HttpRequest) -> HttpResponse {
+        if let Some(target_route) = self.get(&request.path) {
             let (target_route, exec) = target_route;
-            let params = parser::extract_params(route, target_route);
-            let response = exec.execute(&params);
+            let params = parser::extract_params(&request.path, target_route);
+            let ctx = RouteContext {
+                path_params: params,
+                headers: request.headers.clone(),
+            };
+            let response = exec.execute(&ctx);
             return response;
         }
 

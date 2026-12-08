@@ -13,7 +13,7 @@ fn main() -> Result<(), Error> {
         match stream {
             Ok(mut stream) => {
                 let request = reader::read_request(&stream)?;
-                let response = route_registry.resolve(&request.path);
+                let response = route_registry.resolve(&request);
                 http::display::write_response(&response, &mut stream)?;
             }
             Err(e) => {

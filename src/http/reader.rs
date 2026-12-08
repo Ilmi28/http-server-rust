@@ -13,29 +13,42 @@ pub fn read_request(stream: &TcpStream) -> Result<HttpRequest, Error> {
     loop {
         let mut line = String::new();
         reader.read_line(&mut line)?;
+        print!("{line}");
+        if line_num == 1 {
+            parse_method(&line, &mut request)?;
+            line_num += 1;
+            continue;
+        }
 
         if line == "\r\n" {
             break;
         } else {
-            match_line(line_num, &line, &mut request)?;
+            parse_header(&line, &mut request)?;
         }
         line_num += 1;
     }
     Ok(request)
 }
 
-fn match_line(line_num: u8, line: &str, request: &mut HttpRequest) -> Result<(), Error> {
-    if line_num == 1 {
-        let mut parts = line.trim().split(' ');
-        let method = parts.next().unwrap_or_default();
-        let path = parts.next().unwrap_or_default();
+fn parse_method(line: &str, request: &mut HttpRequest) -> Result<(), Error> {
+    let mut parts = line.trim().split(' ');
+    let method = parts.next().unwrap_or_default();
+    let path = parts.next().unwrap_or_default();
 
-        request.method = match method {
-            http::GET => http::Method::Get,
-            http::POST => http::Method::Post,
-            _ => return Err(anyhow!("invalid http method")),
-        };
-        request.path = path.to_string();
-    }
+    request.method = match method {
+        http::GET => http::Method::Get,
+        http::POST => http::Method::Post,
+        _ => return Err(anyhow!("invalid http method")),
+    };
+    request.path = path.to_string();
+    Ok(())
+}
+
+fn parse_header(line: &str, request: &mut HttpRequest) -> Result<(), Error> {
+    let parts = line.split_once(":").ok_or(anyhow!("invalid http header"))?;
+    let (key, value) = parts;
+    request
+        .headers
+        .insert(key.trim().to_string(), value.trim().to_string());
     Ok(())
 }

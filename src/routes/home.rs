@@ -1,10 +1,10 @@
 use crate::http::{self, HttpResponse};
-use crate::routing::RouteExec;
+use crate::routing::{RouteContext, RouteExec};
 
 pub struct Home;
 
 impl RouteExec for Home {
-    fn execute(&self, _params: &[String]) -> HttpResponse {
+    fn execute(&self, _ctx: &RouteContext) -> HttpResponse {
         http::response::ok(None)
     }
 }

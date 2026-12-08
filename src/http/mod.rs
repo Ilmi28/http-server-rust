@@ -1,4 +1,7 @@
+use std::collections::HashMap;
+
 pub mod display;
+pub mod headers;
 pub mod reader;
 pub mod response;
 
@@ -26,6 +29,7 @@ pub enum Status {
 pub struct HttpRequest {
     pub method: Method,
     pub path: String,
+    pub headers: HashMap<String, String>,
 }
 
 pub struct HttpResponse {
