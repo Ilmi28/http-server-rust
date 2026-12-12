@@ -1,25 +1,23 @@
+use std::io::{Write, stdout};
 use std::net::TcpListener;
+use std::sync::Arc;
+use std::thread;
 
 use anyhow::Error;
-use codecrafters_http_server::http::{self, reader};
-use codecrafters_http_server::routes;
-use codecrafters_http_server::routing::RouteRegistry;
+use codecrafters_http_server::routing::Router;
+use codecrafters_http_server::{connection, routes};
 
 fn main() -> Result<(), Error> {
     let listener = TcpListener::bind("127.0.0.1:4221").unwrap();
-    let mut route_registry = RouteRegistry::default();
-    routes::register_routes(&mut route_registry)?;
+    println!("Listening on http://localhost:4221");
+    stdout().flush()?;
+    let mut router = Router::default();
+    routes::register_routes(&mut router)?;
+    let router = Arc::new(router);
     for stream in listener.incoming() {
-        match stream {
-            Ok(mut stream) => {
-                let request = reader::read_request(&stream)?;
-                let response = route_registry.resolve(&request);
-                http::display::write_response(&response, &mut stream)?;
-            }
-            Err(e) => {
-                println!("error: {}", e);
-            }
-        }
+        let mut stream = stream.unwrap();
+        let router = Arc::clone(&router);
+        thread::spawn(move || connection::handle_connection(&mut stream, &router));
     }
 
     Ok(())

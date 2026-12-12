@@ -17,7 +17,7 @@ pub fn write_response(response: &HttpResponse, stream: &mut TcpStream) -> io::Re
     if let Some(body) = &response.body {
         response_str.push_str(body);
     }
-    println!("{}", response_str);
+    println!("\n{}\n", response_str);
     stdout().flush()?;
     stream.write_all(response_str.as_bytes())?;
     Ok(())
@@ -27,6 +27,7 @@ fn get_status_message(status: &Status) -> String {
     match status {
         Status::Ok => String::from("200 OK"),
         Status::NotFound => String::from("404 Not Found"),
+        Status::MethodNotAllowed => String::from("405 Method Not Allowed"),
     }
 }
 

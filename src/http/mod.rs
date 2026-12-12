@@ -5,7 +5,7 @@ pub mod headers;
 pub mod reader;
 pub mod response;
 
-#[derive(Default)]
+#[derive(Default, Clone, PartialEq)]
 pub enum Method {
     #[default]
     Get,
@@ -23,6 +23,7 @@ pub enum Status {
     #[default]
     Ok,
     NotFound,
+    MethodNotAllowed,
 }
 
 #[derive(Default)]

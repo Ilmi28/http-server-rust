@@ -18,3 +18,12 @@ pub fn not_found() -> HttpResponse {
         body: None,
     }
 }
+
+pub fn method_not_allowed() -> HttpResponse {
+    HttpResponse {
+        status: http::Status::MethodNotAllowed,
+        content_type: None,
+        content_len: None,
+        body: None,
+    }
+}

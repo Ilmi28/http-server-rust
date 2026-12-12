@@ -1,11 +1,28 @@
-use std::io::{BufRead, BufReader};
+use std::io::{self, BufRead, BufReader};
 use std::net::TcpStream;
 
 use anyhow::{Error, anyhow};
 
 use crate::http::{self, HttpRequest};
 
-pub fn read_request(stream: &TcpStream) -> Result<HttpRequest, Error> {
+pub enum ConnectionError {
+    Continue,
+    Break,
+}
+
+impl From<anyhow::Error> for ConnectionError {
+    fn from(_: anyhow::Error) -> Self {
+        ConnectionError::Continue
+    }
+}
+
+impl From<io::Error> for ConnectionError {
+    fn from(_: io::Error) -> Self {
+        ConnectionError::Break
+    }
+}
+
+pub fn read_request(stream: &TcpStream) -> Result<HttpRequest, ConnectionError> {
     let mut request = HttpRequest::default();
     let mut reader = BufReader::new(stream);
     let mut line_num: u8 = 1;
@@ -13,14 +30,13 @@ pub fn read_request(stream: &TcpStream) -> Result<HttpRequest, Error> {
     loop {
         let mut line = String::new();
         reader.read_line(&mut line)?;
-        print!("{line}");
         if line_num == 1 {
             parse_method(&line, &mut request)?;
             line_num += 1;
             continue;
         }
 
-        if line == "\r\n" {
+        if line.trim().is_empty() {
             break;
         } else {
             parse_header(&line, &mut request)?;
