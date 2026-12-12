@@ -16,6 +16,7 @@ pub enum Method {
 pub enum ContentType {
     #[default]
     TextPlain,
+    OctetStream,
 }
 
 #[derive(Default)]

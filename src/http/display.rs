@@ -34,5 +34,6 @@ fn get_status_message(status: &Status) -> String {
 fn get_content_type(content_type: &ContentType) -> String {
     match content_type {
         ContentType::TextPlain => String::from("text/plain"),
+        ContentType::OctetStream => String::from("application/octet-stream"),
     }
 }

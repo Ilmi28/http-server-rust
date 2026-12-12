@@ -1,4 +1,4 @@
-use crate::http::ContentType::TextPlain;
+use crate::http::ContentType::{OctetStream, TextPlain};
 use crate::http::{self, HttpResponse};
 
 pub fn ok(body: Option<String>) -> HttpResponse {
@@ -7,6 +7,15 @@ pub fn ok(body: Option<String>) -> HttpResponse {
         content_type: Some(TextPlain),
         content_len: Some(body.clone().unwrap_or_default().len()),
         body,
+    }
+}
+
+pub fn file(content: &str) -> HttpResponse {
+    HttpResponse {
+        status: http::Status::Ok,
+        content_type: Some(OctetStream),
+        content_len: Some(content.len()),
+        body: Some(content.to_string()),
     }
 }
 

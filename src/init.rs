@@ -1,4 +1,5 @@
 use std::net::TcpStream;
+use std::{env, io};
 
 use anyhow::Error;
 
@@ -6,7 +7,7 @@ use crate::http::reader::ConnectionError;
 use crate::http::{self, reader};
 use crate::routing::Router;
 
-pub fn handle_connection(stream: &mut TcpStream, router: &Router) -> Result<(), Error> {
+pub fn init_connection(stream: &mut TcpStream, router: &Router) -> Result<(), Error> {
     loop {
         let request = reader::read_request(stream);
         match request {
@@ -16,6 +17,18 @@ pub fn handle_connection(stream: &mut TcpStream, router: &Router) -> Result<(), 
             }
             Err(ConnectionError::Break) => break,
             Err(ConnectionError::Continue) => continue,
+        }
+    }
+    Ok(())
+}
+
+pub fn init_args() -> io::Result<()> {
+    let mut args = env::args().skip(1);
+    while let Some(arg) = args.next() {
+        if arg == "--directory"
+            && let Some(path) = args.next()
+        {
+            env::set_current_dir(path)?;
         }
     }
     Ok(())
