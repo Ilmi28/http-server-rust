@@ -1,4 +1,4 @@
-use std::io::{self, BufRead, BufReader};
+use std::io::{self, BufRead, BufReader, Read};
 use std::net::TcpStream;
 
 use anyhow::{Error, anyhow};
@@ -42,6 +42,14 @@ pub fn read_request(stream: &TcpStream) -> Result<HttpRequest, ConnectionError> 
             parse_header(&line, &mut request)?;
         }
         line_num += 1;
+    }
+    if let Some(content_len) = request.headers.get(http::headers::CONTENT_LEN)
+        && let Ok(content_len) = content_len.parse::<usize>()
+    {
+        let mut body: Vec<u8> = vec![0; content_len];
+        reader.read_exact(&mut body)?;
+        let body = String::from_utf8_lossy(&body);
+        request.body = Some(body.to_string());
     }
     Ok(request)
 }

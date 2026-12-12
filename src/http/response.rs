@@ -36,3 +36,21 @@ pub fn method_not_allowed() -> HttpResponse {
         body: None,
     }
 }
+
+pub fn bad_request() -> HttpResponse {
+    HttpResponse {
+        status: http::Status::BadRequest,
+        content_type: None,
+        content_len: None,
+        body: None,
+    }
+}
+
+pub fn created() -> HttpResponse {
+    HttpResponse {
+        status: http::Status::Created,
+        content_type: None,
+        content_len: None,
+        body: None,
+    }
+}

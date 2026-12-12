@@ -5,7 +5,7 @@ pub mod headers;
 pub mod reader;
 pub mod response;
 
-#[derive(Default, Clone, PartialEq)]
+#[derive(Default, Clone, PartialEq, Copy, Eq, Hash)]
 pub enum Method {
     #[default]
     Get,
@@ -25,6 +25,8 @@ pub enum Status {
     Ok,
     NotFound,
     MethodNotAllowed,
+    BadRequest,
+    Created,
 }
 
 #[derive(Default)]
@@ -32,6 +34,7 @@ pub struct HttpRequest {
     pub method: Method,
     pub path: String,
     pub headers: HashMap<String, String>,
+    pub body: Option<String>,
 }
 
 pub struct HttpResponse {
