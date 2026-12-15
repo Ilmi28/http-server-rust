@@ -4,7 +4,7 @@ use std::{env, io};
 use anyhow::Error;
 
 use crate::http::reader::ConnectionError;
-use crate::http::{self, reader};
+use crate::http::{self, encoding, headers, reader};
 use crate::routing::Router;
 
 pub fn init_connection(stream: &mut TcpStream, router: &Router) -> Result<(), Error> {
@@ -12,7 +12,13 @@ pub fn init_connection(stream: &mut TcpStream, router: &Router) -> Result<(), Er
         let request = reader::read_request(stream);
         match request {
             Ok(request) => {
-                let response = router.resolve(&request);
+                let mut response = router.resolve(&request);
+                headers::append_headers(&mut response);
+                if let Some(scheme) = request.headers.get(http::headers::ACCEPT_ENCODING)
+                    && encoding::is_supported(scheme)
+                {
+                    encoding::encode(&mut response, scheme);
+                }
                 http::display::write_response(&response, stream)?;
             }
             Err(ConnectionError::Break) => break,

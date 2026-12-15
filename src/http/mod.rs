@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 pub mod display;
+pub mod encoding;
 pub mod headers;
 pub mod reader;
 pub mod response;
@@ -37,10 +38,10 @@ pub struct HttpRequest {
     pub body: Option<String>,
 }
 
+#[derive(Default)]
 pub struct HttpResponse {
     pub status: Status,
-    pub content_type: Option<ContentType>,
-    pub content_len: Option<usize>,
+    pub headers: HashMap<String, String>,
     pub body: Option<String>,
 }
 

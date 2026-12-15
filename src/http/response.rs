@@ -1,11 +1,10 @@
-use crate::http::ContentType::{OctetStream, TextPlain};
-use crate::http::{self, HttpResponse};
+use crate::http::{self, HttpResponse, headers};
+use std::collections::HashMap;
 
 pub fn ok(body: Option<String>) -> HttpResponse {
     HttpResponse {
         status: http::Status::Ok,
-        content_type: Some(TextPlain),
-        content_len: Some(body.clone().unwrap_or_default().len()),
+        headers: HashMap::new(),
         body,
     }
 }
@@ -13,8 +12,10 @@ pub fn ok(body: Option<String>) -> HttpResponse {
 pub fn file(content: &str) -> HttpResponse {
     HttpResponse {
         status: http::Status::Ok,
-        content_type: Some(OctetStream),
-        content_len: Some(content.len()),
+        headers: HashMap::from([(
+            String::from(headers::CONTENT_TYPE),
+            String::from(headers::OCTET_STREAM),
+        )]),
         body: Some(content.to_string()),
     }
 }
@@ -22,8 +23,7 @@ pub fn file(content: &str) -> HttpResponse {
 pub fn not_found() -> HttpResponse {
     HttpResponse {
         status: http::Status::NotFound,
-        content_type: None,
-        content_len: None,
+        headers: HashMap::new(),
         body: None,
     }
 }
@@ -31,8 +31,7 @@ pub fn not_found() -> HttpResponse {
 pub fn method_not_allowed() -> HttpResponse {
     HttpResponse {
         status: http::Status::MethodNotAllowed,
-        content_type: None,
-        content_len: None,
+        headers: HashMap::new(),
         body: None,
     }
 }
@@ -40,8 +39,7 @@ pub fn method_not_allowed() -> HttpResponse {
 pub fn bad_request() -> HttpResponse {
     HttpResponse {
         status: http::Status::BadRequest,
-        content_type: None,
-        content_len: None,
+        headers: HashMap::new(),
         body: None,
     }
 }
@@ -49,8 +47,7 @@ pub fn bad_request() -> HttpResponse {
 pub fn created() -> HttpResponse {
     HttpResponse {
         status: http::Status::Created,
-        content_type: None,
-        content_len: None,
+        headers: HashMap::new(),
         body: None,
     }
 }
