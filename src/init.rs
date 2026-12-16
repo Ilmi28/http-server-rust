@@ -14,10 +14,10 @@ pub fn init_connection(stream: &mut TcpStream, router: &Router) -> Result<(), Er
             Ok(request) => {
                 let mut response = router.resolve(&request);
                 headers::append_headers(&mut response);
-                if let Some(scheme) = request.headers.get(http::headers::ACCEPT_ENCODING)
-                    && encoding::is_supported(scheme)
+                if let Some(schemes) = request.headers.get(http::headers::ACCEPT_ENCODING)
+                    && let Some(scheme) = encoding::get_supported(schemes)
                 {
-                    encoding::encode(&mut response, scheme);
+                    encoding::encode(&mut response, &scheme);
                 }
                 http::display::write_response(&response, stream)?;
             }
