@@ -5,6 +5,6 @@ pub struct Echo;
 
 impl RouteExec for Echo {
     fn execute(&self, ctx: &RouteContext) -> HttpResponse {
-        http::response::ok(ctx.path_params.first().cloned())
+        http::response::ok(ctx.path_params.first().map(|s| s.as_bytes().to_vec()))
     }
 }

@@ -1,7 +1,7 @@
 use crate::http::{self, HttpResponse, headers};
 use std::collections::HashMap;
 
-pub fn ok(body: Option<String>) -> HttpResponse {
+pub fn ok(body: Option<Vec<u8>>) -> HttpResponse {
     HttpResponse {
         status: http::Status::Ok,
         headers: HashMap::new(),
@@ -16,7 +16,7 @@ pub fn file(content: &str) -> HttpResponse {
             String::from(headers::CONTENT_TYPE),
             String::from(headers::OCTET_STREAM),
         )]),
-        body: Some(content.to_string()),
+        body: Some(content.to_owned().into_bytes()),
     }
 }
 

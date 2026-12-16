@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 
-pub mod display;
 pub mod encoding;
 pub mod headers;
 pub mod reader;
 pub mod response;
+pub mod writer;
 
 #[derive(Default, Clone, PartialEq, Copy, Eq, Hash)]
 pub enum Method {
@@ -42,7 +42,7 @@ pub struct HttpRequest {
 pub struct HttpResponse {
     pub status: Status,
     pub headers: HashMap<String, String>,
-    pub body: Option<String>,
+    pub body: Option<Vec<u8>>,
 }
 
 pub const GET: &str = "GET";

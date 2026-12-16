@@ -19,7 +19,7 @@ pub fn init_connection(stream: &mut TcpStream, router: &Router) -> Result<(), Er
                 {
                     encoding::encode(&mut response, &scheme);
                 }
-                http::display::write_response(&response, stream)?;
+                http::writer::write_response(&response, stream)?;
             }
             Err(ConnectionError::Break) => break,
             Err(ConnectionError::Continue) => continue,
