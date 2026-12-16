@@ -13,13 +13,18 @@ pub fn init_connection(stream: &mut TcpStream, router: &Router) -> Result<(), Er
         match request {
             Ok(request) => {
                 let mut response = router.resolve(&request);
-                headers::append_headers(&mut response);
+                headers::append_headers(&request, &mut response);
                 if let Some(schemes) = request.headers.get(http::headers::ACCEPT_ENCODING)
                     && let Some(scheme) = encoding::get_supported(schemes)
                 {
                     encoding::encode(&mut response, &scheme);
                 }
                 http::writer::write_response(&response, stream)?;
+                if let Some(val) = request.headers.get(headers::CONNECTION)
+                    && val == "close"
+                {
+                    break;
+                }
             }
             Err(ConnectionError::Break) => break,
             Err(ConnectionError::Continue) => continue,
