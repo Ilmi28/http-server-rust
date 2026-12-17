@@ -18,7 +18,7 @@ pub struct Router {
 
 pub struct Route {
     pub method: http::Method,
-    pub exec: Box<dyn RouteExec + Send>,
+    pub exec: Box<dyn RouteExec>,
 }
 
 pub struct RouteContext {
